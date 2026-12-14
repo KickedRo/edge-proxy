@@ -38,6 +38,14 @@ changed, on the [Releases page](https://github.com/KickedRo/edge-proxy/releases)
 
 ### Fixed
 
+- **OWASP CRS 4.31.0 compatibility.** CRS 4.31.0 matches `tx.allowed_methods` as pipe-wrapped entries
+  (`|GET| |HEAD|`); with the old space-separated form, rule 911100 refuses every request, so the build stopped
+  publishing from 2026-11-24 on. The image now writes `MODSEC_ALLOWED_METHODS` in the new form; the setting itself keeps
+  its plain form (`GET HEAD POST OPTIONS PUT PATCH DELETE`). **If a file of your own** (`custom.d`, `after.d`) sets
+  `tx.allowed_methods` or `tx.allowed_http_versions`, wrap each entry in pipes, as the per-site example in
+  [docs/configuration.md](docs/configuration.md) now does.
+- The smoke test's check that a user template is rendered could fail at random (it piped `nginx -T` into `grep -q`
+  under `pipefail`); it now reads the whole output first.
 - HTTP/3 requests were refused by the WAF: the connector hands ModSecurity no Host header for them, so CRS rule 920280
   matched every request. The image now skips that rule for HTTP/3 requests only (rule 10002). The cost, until the
   connector is fixed: your rules keyed on the Host header do not match over HTTP/3, so one that blocks by host name

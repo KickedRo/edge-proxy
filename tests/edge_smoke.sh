@@ -221,7 +221,7 @@ without() { # list items -> the list without exactly these items, each of which 
     print out }'
 }
 setting_default() { awk -F '\t' -v v="$1" '$1 == v { print $2 }' <<<"$SETTINGS"; }
-METHODS=$(crs_default 901160 allowed_methods)
+METHODS=$(crs_default 901160 allowed_methods | tr -d '|')
 TYPES=$(crs_default 901162 allowed_request_content_type)
 HEADERS=$(crs_default 901165 restricted_headers_basic)
 [ -n "$METHODS" ] && [ -n "$TYPES" ] && [ -n "$HEADERS" ] \
@@ -235,8 +235,11 @@ expect_eq crs_policy_default_restricted_headers_basic "$(setting_default MODSEC_
 # User templates keep working: the official NGINX_ENVSUBST_* mechanism is untouched.
 mkdir -p "$WORK/usertpl"
 echo '# user template value=${USER_TPL_VALUE}' > "$WORK/usertpl/user.conf.template"
-docker run --rm -e USER_TPL_VALUE=hello42 -v "$WORK/usertpl:/etc/nginx/templates:ro" "$IMAGE" nginx -T 2>&1 \
-  | grep -q '^# user template value=hello42$' || fail user_template_rendered "user template not rendered into conf.d"
+# Output captured first: grep -q in a pipe exits at its match, and under pipefail a docker CLI still writing then fails
+# the check at random.
+OUT=$(docker run --rm -e USER_TPL_VALUE=hello42 -v "$WORK/usertpl:/etc/nginx/templates:ro" "$IMAGE" nginx -T 2>&1) || true
+grep -qx '# user template value=hello42' <<<"$OUT" \
+  || fail user_template_rendered "user template not rendered into conf.d; nginx -T ended with: $(tail -n 5 <<<"$OUT")"
 pass user_template_rendered
 
 # ---- 2. live tests ------------------------------------------------------------------------------
@@ -369,7 +372,7 @@ SecRule REQUEST_HEADERS:Host "@streq app.example.com" \
     phase:1,\
     pass,\
     nolog,\
-    setvar:'tx.allowed_methods=GET HEAD POST OPTIONS'"
+    setvar:'tx.allowed_methods=|GET| |HEAD| |POST| |OPTIONS|'"
 RULES
 cat > "$WORK/custom/dav-octet-stream.conf" <<'RULES'
 SecRule REQUEST_HEADERS:Host "@streq dav.example.com" "id:10130,phase:1,pass,nolog,setvar:'tx.allowed_request_content_type=%{tx.allowed_request_content_type} |application/octet-stream|'"
