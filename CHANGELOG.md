@@ -38,6 +38,10 @@ changed, on the [Releases page](https://github.com/KickedRo/edge-proxy/releases)
 
 ### Fixed
 
+- **gen: nginx-proxy's template moved to `264d9fce`** (from `bff2cddf`). It brings upstream's fixes: `ENABLE_HTTP2` is
+  now respected on the catch-all server (the `EDGE_HTTP2=off` switch still applies on top of it), and a
+  `VIRTUAL_PATH` that is a regular expression (`~...`) is no longer prefixed with `/`. The image's own template patch
+  applies unchanged.
 - **OWASP CRS 4.31.0 compatibility.** CRS 4.31.0 matches `tx.allowed_methods` as pipe-wrapped entries
   (`|GET| |HEAD|`); with the old space-separated form, rule 911100 refuses every request, so the build stopped
   publishing from 2026-11-24 on. The image now writes `MODSEC_ALLOWED_METHODS` in the new form; the setting itself keeps
