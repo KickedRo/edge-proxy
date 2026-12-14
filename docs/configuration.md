@@ -121,7 +121,7 @@ SecRule REQUEST_HEADERS:Host "@streq app.example.com" \
     phase:1,\
     pass,\
     nolog,\
-    setvar:'tx.allowed_methods=GET HEAD POST OPTIONS'"
+    setvar:'tx.allowed_methods=|GET| |HEAD| |POST| |OPTIONS|'"
 ```
 
 The same works for `tx.restricted_headers_basic` (the header list) on a host that needs no method override.

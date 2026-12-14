@@ -78,7 +78,7 @@ SecAction \
     pass,\
     t:none,\
     nolog,\
-    setvar:'tx.allowed_methods=${MODSEC_ALLOWED_METHODS}'"
+    setvar:'tx.allowed_methods=${KICKEDRO_ALLOWED_METHODS}'"
 
 SecAction \
     "id:900220,\
